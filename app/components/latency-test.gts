@@ -91,6 +91,7 @@ export class LatencyTest extends Component {
         type="button"
         class="test__surface"
         data-phase={{this.session.phase}}
+        disabled={{this.session.isLocked}}
         data-test-surface
         {{on "pointerdown" this.pointerdown}}
         {{on "click" this.session.start}}
