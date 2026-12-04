@@ -39,6 +39,21 @@ export const BANNER_MS = 3000;
  */
 export const LOCK_BEATS = 3;
 
+/**
+ * One test: the tempo it ran at, and when each beat and each tap happened.
+ * Both are in `performance.now()` time, the same clock as `event.timeStamp`.
+ */
+class Run {
+  beats = trackedArray<number>();
+  taps = trackedArray<number>();
+
+  bpm: number;
+
+  constructor(bpm: number) {
+    this.bpm = bpm;
+  }
+}
+
 export class Session {
   @tracked bpm = 120;
   @tracked phase: Phase = "idle";
@@ -53,11 +68,12 @@ export class Session {
   @tracked isLocked = false;
 
   /**
-   * When each beat starts to play, and when each tap happened.
-   * Both are in `performance.now()` time, the same clock as `event.timeStamp`.
+   * The results show this run. If a test stops before the first tap,
+   * the run before it comes back, so that an accidental start
+   * does not lose the results.
    */
-  beats = trackedArray<number>();
-  taps = trackedArray<number>();
+  @tracked run = new Run(this.bpm);
+  #previous: Run | undefined;
 
   #context: AudioContext | undefined;
   #sound: Promise<AudioBuffer> | undefined;
@@ -72,16 +88,24 @@ export class Session {
     return beatDuration(this.bpm);
   }
 
+  get beats() {
+    return this.run.beats;
+  }
+
+  get taps() {
+    return this.run.taps;
+  }
+
   get latency() {
     return latencyOf(this.beats, this.taps);
   }
 
   get latencyWithinBeat() {
-    return latencyWithinBeat(this.beats, this.taps, this.bpm);
+    return latencyWithinBeat(this.beats, this.taps, this.run.bpm);
   }
 
   get spread() {
-    return spreadWithinBeat(this.beats, this.taps, this.bpm);
+    return spreadWithinBeat(this.beats, this.taps, this.run.bpm);
   }
 
   get tempo() {
@@ -103,8 +127,8 @@ export class Session {
 
     clearTimeout(this.#bannerTimer);
     this.isDetermined = false;
-    this.beats.splice(0);
-    this.taps.splice(0);
+    this.#previous = this.run;
+    this.run = new Run(this.bpm);
     this.phase = "ready";
     this.#after(READY_MS, () => this.#countDown(COUNT_FROM));
   };
@@ -114,7 +138,7 @@ export class Session {
 
     this.taps.push(timeStamp);
 
-    if (this.autoStop && isSteady(this.beats, this.taps, this.bpm)) {
+    if (this.autoStop && isSteady(this.beats, this.taps, this.run.bpm)) {
       this.stop();
       this.isDetermined = true;
       this.#bannerTimer = setTimeout(() => (this.isDetermined = false), BANNER_MS);
@@ -136,6 +160,10 @@ export class Session {
     this.#output?.disconnect();
     this.#output = undefined;
     this.phase = "idle";
+
+    if (this.taps.length === 0 && this.#previous) {
+      this.run = this.#previous;
+    }
   };
 
   destroy = () => {

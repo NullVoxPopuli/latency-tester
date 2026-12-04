@@ -154,4 +154,42 @@ module("Application | latency test", function (hooks) {
 
     await click("[data-test-stop]");
   });
+
+  test("an aborted test brings back the results before it", async function (assert) {
+    await visit("/");
+    await fillIn("[data-test-bpm]", "240");
+    await click("[data-test-auto-stop]");
+
+    await startAndWaitForTheBeat();
+    await tapSteadily(4, 250);
+    await click("[data-test-stop]");
+
+    const latency = textOf("[data-test-latency]");
+
+    assert.dom("[data-test-taps]").hasText("4 of 10");
+
+    await press("Space");
+    assert.strictEqual(phase(), "ready");
+    assert.dom("[data-test-taps]").hasText("0 of 10", "a new test starts empty");
+
+    await press("Escape");
+    assert.dom("[data-test-taps]").hasText("4 of 10");
+    assert.dom("[data-test-latency]").hasText(latency);
+  });
+
+  test("a stop after a tap keeps the new results", async function (assert) {
+    await visit("/");
+    await fillIn("[data-test-bpm]", "240");
+    await click("[data-test-auto-stop]");
+
+    await startAndWaitForTheBeat();
+    await tapSteadily(4, 250);
+    await click("[data-test-stop]");
+
+    await startAndWaitForTheBeat();
+    await tapSteadily(1, 250);
+    await click("[data-test-stop]");
+
+    assert.dom("[data-test-taps]").hasText("1 of 10");
+  });
 });
