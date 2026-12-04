@@ -1,0 +1,15 @@
+minimumReleaseAgeExclude:
+  - "@typescript/typescript-darwin-arm64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-darwin-x64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-linux-arm64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-linux-arm@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-linux-x64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-win32-arm64@7.1.0-dev.20261202.1"
+  - "@typescript/typescript-win32-x64@7.1.0-dev.20261202.1"
+  - ember-source@7.4.2
+  - typescript@7.1.0-dev.20261202.1
+  - vite@8.4.1
+  - nvp.ui@0.17.0
+  - "@embroider/core@4.6.11"
+allowBuilds:
+  core-js: false

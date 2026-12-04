@@ -1,0 +1,45 @@
+name: Deploy
+
+# Publishes the build to GitHub Pages, at https://nullvoxpopuli.github.io/latency-tester/
+
+on:
+  push:
+    branches:
+      - gh-pages
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: "Build"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: wyvox/action-setup-pnpm@v3
+      - run: pnpm build
+        env:
+          BASE_PATH: /latency-tester/
+      # Pages has no SPA fallback, so unknown paths get the app, and the router shows them.
+      - run: cp dist/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: "Deploy"
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

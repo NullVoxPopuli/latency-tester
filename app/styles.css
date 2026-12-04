@@ -1,0 +1,249 @@
+.layout {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--padding-4);
+}
+
+/**
+ * The footer lines up with the header, inside the padding of the page.
+ */
+.layout__footer {
+  --sticky-footer-max-width: calc(48rem - 2 * var(--padding-4));
+}
+
+.layout__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-4);
+  margin-block-end: var(--gap-4);
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.layout__header-end {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-4);
+
+  /**
+   * The toggle sizes itself from its container, with an aspect ratio
+   * and percent heights. On iOS that made it fill half the screen.
+   */
+  .nvp__site-theme-toggle label {
+    flex: none;
+    width: 3.5rem;
+    height: 1.75rem;
+    aspect-ratio: auto;
+  }
+
+  .nvp__site-theme-toggle svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@media (width < 40rem) {
+  .layout {
+    padding: var(--padding-2);
+  }
+
+  .layout__footer {
+    --sticky-footer-padding: var(--padding-4) var(--padding-2);
+  }
+
+  .layout__header h1 {
+    font-size: 1.5rem;
+  }
+}
+
+main {
+  display: grid;
+  gap: var(--gap-4);
+
+  p {
+    margin: 0;
+  }
+}
+
+h2 {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.test,
+.results {
+  display: grid;
+  gap: var(--gap-3);
+}
+
+.test__settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-2) var(--gap-4);
+}
+
+.test__field {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-2);
+
+  input {
+    width: 5rem;
+    padding: var(--padding-1) var(--padding-2);
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+    background: var(--color-page-background);
+    border: var(--border-width) var(--border-style)
+      color-mix(in oklab, var(--color-text) 35%, transparent);
+    border-radius: var(--radius);
+  }
+
+  input:disabled {
+    opacity: 0.6;
+  }
+}
+
+.test__hint {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--color-text) 70%, transparent);
+}
+
+.test__surface {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--gap-2);
+  width: 100%;
+  height: min(50vh, 22rem);
+  padding: var(--padding-4);
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  background: color-mix(in oklab, var(--color-text) 4%, var(--color-page-background));
+  border: var(--border-width) dashed color-mix(in oklab, var(--color-text) 35%, transparent);
+  border-radius: var(--radius);
+
+  /**
+   * Fast taps on a touch screen would zoom or select text.
+   */
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+
+  &:not([data-phase="idle"]) {
+    border-style: solid;
+    border-color: var(--color-primary);
+  }
+
+  &[data-phase="running"]:active {
+    background: color-mix(in oklab, var(--color-primary) 15%, var(--color-page-background));
+  }
+
+  kbd {
+    font-size: 0.875rem;
+  }
+}
+
+.test__big {
+  font-size: 3rem;
+  font-weight: bold;
+  line-height: 1;
+  /* --color-primary alone is too light for text on the light theme */
+  color: color-mix(in oklab, var(--color-primary) 60%, var(--color-text));
+  font-variant-numeric: tabular-nums;
+}
+
+.test__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-4);
+}
+
+/**
+ * Fills over the ready pause and the countdown: 2 s + 3 s.
+ */
+.test__countdown {
+  flex: 1;
+  height: 0.5rem;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-text) 10%, transparent);
+  border-radius: var(--radius);
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--color-primary);
+    transform-origin: left;
+    animation: countdown 5s linear forwards;
+  }
+}
+
+@keyframes countdown {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test__countdown span {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
+.results__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--gap-3);
+  margin: 0;
+
+  div {
+    padding: var(--padding-2);
+    border: var(--border-width) var(--border-style)
+      color-mix(in oklab, var(--color-text) 15%, transparent);
+    border-radius: var(--radius);
+  }
+
+  dt {
+    font-size: 0.875rem;
+    color: color-mix(in oklab, var(--color-text) 70%, transparent);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .results__main {
+    border-color: var(--color-primary);
+  }
+}
+
+.results details {
+  font-size: 0.875rem;
+
+  p {
+    margin-block-start: var(--gap-2);
+  }
+}
