@@ -1,6 +1,13 @@
 import { module, test } from "qunit";
 
-import { average, beatDuration, latencyOf, tempoOf, withinBeat } from "#utils/latency.ts";
+import { average, beatDuration, latencyOf, latencyWithinBeat, tempoOf } from "#utils/latency.ts";
+
+/**
+ * The circular mean goes through sin and cos, so it is off by a tiny fraction.
+ */
+function round(value: number | undefined) {
+  return value === undefined ? undefined : Math.round(value * 1000) / 1000;
+}
 
 module("Unit | latency", function () {
   test("beatDuration", function (assert) {
@@ -41,8 +48,27 @@ module("Unit | latency", function () {
     assert.strictEqual(tempoOf([0, 1000, 1250, 1500], 3), 240);
   });
 
-  test("withinBeat removes whole beats", function (assert) {
-    assert.strictEqual(withinBeat(700, 120), 200);
-    assert.strictEqual(withinBeat(120, 120), 120);
+  test("latencyWithinBeat removes whole beats", function (assert) {
+    const beats = [0, 500, 1000, 1500, 2000];
+
+    assert.strictEqual(latencyWithinBeat(beats, [], 120), undefined);
+    assert.strictEqual(round(latencyWithinBeat(beats, [120, 620, 1120], 120)), 120);
+    assert.strictEqual(round(latencyWithinBeat(beats, [700, 1200, 1700], 120)), 200);
+  });
+
+  test("latencyWithinBeat puts an early tap after the previous beat", function (assert) {
+    const beats = [0, 500, 1000];
+
+    assert.strictEqual(round(latencyWithinBeat(beats, [-30, 470, 970], 120)), 470);
+  });
+
+  test("latencyWithinBeat averages taps on both sides of a beat", function (assert) {
+    const beats = [0, 500, 1000, 1500];
+    const taps = [490, 510, 990, 1010];
+
+    const result = latencyWithinBeat(beats, taps, 120) ?? Number.NaN;
+    const fromBeat = Math.min(result, 500 - result);
+
+    assert.strictEqual(round(fromBeat), 0, `${result}`);
   });
 });

@@ -53,10 +53,37 @@ export function tempoOf(taps: readonly number[], window = WINDOW): number | unde
 }
 
 /**
- * If the first beat was missed, every tap belongs to the next beat,
- * and the latency is one beat too long. What is left after whole beats
- * is the latency in that case.
+ * The time from the most recent beat to each tap, as if each tap belongs
+ * to the beat just before it. Sound cannot arrive before it plays, so this
+ * is never negative: a tap 30 ms early is the previous beat, heard one beat
+ * minus 30 ms late. A missed or an extra tap does not change it.
+ *
+ * A plain average fails for taps on both sides of a beat: 5 ms and
+ * one beat minus 5 ms average to half a beat. So each delay is an angle
+ * on a circle one beat around, and the average is the circular mean.
  */
-export function withinBeat(latency: number, bpm: number): number {
-  return latency % beatDuration(bpm);
+export function latencyWithinBeat(
+  beats: readonly number[],
+  taps: readonly number[],
+  bpm: number,
+  window = WINDOW,
+): number | undefined {
+  const beatMs = beatDuration(bpm);
+  const count = Math.min(beats.length, taps.length);
+
+  if (count === 0) return undefined;
+
+  let x = 0;
+  let y = 0;
+
+  for (let i = Math.max(0, count - window); i < count; i++) {
+    const angle = (((taps[i] ?? 0) - (beats[i] ?? 0)) / beatMs) * 2 * Math.PI;
+
+    x += Math.cos(angle);
+    y += Math.sin(angle);
+  }
+
+  const turn = Math.atan2(y, x) / (2 * Math.PI);
+
+  return (turn < 0 ? turn + 1 : turn) * beatMs;
 }

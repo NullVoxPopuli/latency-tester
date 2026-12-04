@@ -33,10 +33,13 @@ export const Results: TOC<{ Args: { session: Session } }> = <template>
     <details>
       <summary>Why are there two latencies?</summary>
       <p>
-        Each tap belongs to one beat. If you missed the first beat, each tap belongs to the next
-        beat, and the latency is one beat too long. "Latency within one beat" removes whole beats.
-        If the two numbers are not the same, your setup has more than one beat of latency, or you
-        missed a beat.
+        "Latency" pairs each tap with one beat, so a missed or an extra tap makes it one beat too
+        long or too short, and it can go below zero. "Latency within one beat" is the time from the
+        beat just before each tap, so it is never negative.
+      </p>
+      <p>
+        If your setup has more than one beat of latency, only "Latency" shows it. To check, test
+        again at a different tempo: the real latency stays the same.
       </p>
     </details>
   </section>
