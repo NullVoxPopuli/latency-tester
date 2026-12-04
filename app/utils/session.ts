@@ -2,7 +2,7 @@ import { tracked } from "@glimmer/tracking";
 import { trackedArray } from "@ember/reactive/collections";
 
 import kickUrl from "../assets/kick.mp3";
-import { beatDuration, latencyOf, tempoOf, withinBeat } from "./latency.ts";
+import { beatDuration, latencyOf, latencyWithinBeat, tempoOf } from "./latency.ts";
 
 /**
  * - `ready`: a short pause, so that the user can get a finger or a key in place
@@ -49,9 +49,7 @@ export class Session {
   }
 
   get latencyWithinBeat() {
-    const latency = this.latency;
-
-    return latency === undefined ? undefined : withinBeat(latency, this.bpm);
+    return latencyWithinBeat(this.beats, this.taps, this.bpm);
   }
 
   get tempo() {
