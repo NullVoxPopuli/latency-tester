@@ -17,6 +17,28 @@ function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Waits until a time on the `performance.now()` clock, so that a slow tap
+ * does not make every later tap slow too.
+ */
+function waitUntilTime(time: number) {
+  return wait(Math.max(0, time - performance.now()));
+}
+
+async function startAndWaitForTheBeat() {
+  await click("[data-test-surface]");
+  await waitUntil(() => phase() === "running", { timeout: 8000 });
+}
+
+async function tapSteadily(count: number, intervalMs: number) {
+  const first = performance.now() + intervalMs;
+
+  for (let i = 0; i < count; i++) {
+    await waitUntilTime(first + i * intervalMs);
+    await press("Space");
+  }
+}
+
 async function press(code: string) {
   document.dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true, cancelable: true }));
   await settled();
@@ -78,5 +100,36 @@ module("Application | latency test", function (hooks) {
     await click("[data-test-stop]");
 
     assert.dom("[data-test-taps]").hasText("0 of 10");
+  });
+
+  test("stops on its own when the taps are steady", async function (assert) {
+    await visit("/");
+    await fillIn("[data-test-bpm]", "240");
+    assert.dom("[data-test-auto-stop]").isChecked();
+    assert.dom("[data-test-banner]").doesNotHaveAttribute("data-showing");
+
+    await startAndWaitForTheBeat();
+    await tapSteadily(9, 250);
+    assert.strictEqual(phase(), "running", "9 taps are not enough");
+
+    await tapSteadily(1, 250);
+    assert.strictEqual(phase(), "idle");
+    assert.dom("[data-test-banner]").hasAttribute("data-showing");
+    assert.dom("[data-test-banner]").hasText("Latency determined");
+    assert.dom("[data-test-taps]").hasText("10 of 10");
+  });
+
+  test("keeps going without the checkbox", async function (assert) {
+    await visit("/");
+    await fillIn("[data-test-bpm]", "240");
+    await click("[data-test-auto-stop]");
+    assert.dom("[data-test-auto-stop]").isNotChecked();
+
+    await startAndWaitForTheBeat();
+    await tapSteadily(11, 250);
+    assert.strictEqual(phase(), "running");
+    assert.dom("[data-test-banner]").doesNotHaveAttribute("data-showing");
+
+    await click("[data-test-stop]");
   });
 });

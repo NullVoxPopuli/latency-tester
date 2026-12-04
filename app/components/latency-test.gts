@@ -1,7 +1,7 @@
 import Component from "@glimmer/component";
 import { registerDestructor } from "@ember/destroyable";
 
-import { Button, Key } from "nvp.ui";
+import { Banner, Button, Key } from "nvp.ui";
 
 import { onDocumentKeydown } from "#app/modifiers/on-document.ts";
 import { Results } from "#components/results.gts";
@@ -22,6 +22,10 @@ export class LatencyTest extends Component {
     const bpm = parseInt((event.target as HTMLInputElement).value, 10);
 
     if (bpm > 0) this.session.bpm = bpm;
+  };
+
+  setAutoStop = (event: Event) => {
+    this.session.autoStop = (event.target as HTMLInputElement).checked;
   };
 
   /**
@@ -72,6 +76,15 @@ export class LatencyTest extends Component {
           {{fixed this.session.beatMs 0}}
           ms between beats
         </span>
+        <label class="test__field">
+          <input
+            type="checkbox"
+            checked={{this.session.autoStop}}
+            data-test-auto-stop
+            {{on "change" this.setAutoStop}}
+          />
+          <span>Stop when the taps are steady</span>
+        </label>
       </div>
 
       <button
@@ -110,7 +123,13 @@ export class LatencyTest extends Component {
       {{#if this.session.isActive}}
         <div class="test__controls">
           {{#if (eq this.session.phase "running")}}
-            <span class="test__hint">Stop when the latency stays about the same.</span>
+            <span class="test__hint">
+              {{#if this.session.autoStop}}
+                The test stops when your taps are steady.
+              {{else}}
+                Stop when the latency stays about the same.
+              {{/if}}
+            </span>
           {{else}}
             {{! The countdown text is the accessible progress. }}
             <div class="test__countdown" aria-hidden="true"><span></span></div>
@@ -121,6 +140,10 @@ export class LatencyTest extends Component {
         </div>
       {{/if}}
     </section>
+
+    <Banner @isShowing={{this.session.isDetermined}} @variant="success" data-test-banner>
+      Latency determined
+    </Banner>
 
     <Results @session={{this.session}} />
   </template>

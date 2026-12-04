@@ -1,6 +1,14 @@
 import { module, test } from "qunit";
 
-import { average, beatDuration, latencyOf, latencyWithinBeat, tempoOf } from "#utils/latency.ts";
+import {
+  average,
+  beatDuration,
+  isSteady,
+  latencyOf,
+  latencyWithinBeat,
+  spreadWithinBeat,
+  tempoOf,
+} from "#utils/latency.ts";
 
 /**
  * The circular mean goes through sin and cos, so it is off by a tiny fraction.
@@ -70,5 +78,48 @@ module("Unit | latency", function () {
     const fromBeat = Math.min(result, 500 - result);
 
     assert.strictEqual(round(fromBeat), 0, `${result}`);
+  });
+
+  test("spreadWithinBeat is 0 for taps at the same point of each beat", function (assert) {
+    const beats = [0, 500, 1000, 1500];
+
+    assert.strictEqual(spreadWithinBeat(beats, [], 120), undefined);
+    assert.strictEqual(round(spreadWithinBeat(beats, [80, 580, 1080, 1580], 120)), 0);
+  });
+
+  test("spreadWithinBeat grows with scattered taps", function (assert) {
+    const beats = [0, 500, 1000, 1500];
+    const spread = spreadWithinBeat(beats, [60, 600, 1040, 1600], 120) ?? 0;
+
+    assert.true(spread > 15, `${spread}`);
+    assert.true(spread < 30, `${spread}`);
+  });
+
+  test("isSteady needs a full window of steady taps", function (assert) {
+    const beats: number[] = [];
+    const steady: number[] = [];
+    const scattered: number[] = [];
+
+    for (let i = 0; i < 12; i++) {
+      beats.push(i * 500);
+      steady.push(i * 500 + 100 + (i % 2) * 10);
+      scattered.push(i * 500 + 100 + (i % 2) * 120);
+    }
+
+    assert.false(isSteady(beats, steady.slice(0, 9), 120), "9 taps");
+    assert.true(isSteady(beats, steady.slice(0, 10), 120), "10 taps");
+    assert.false(isSteady(beats, scattered, 120), "scattered taps");
+  });
+
+  test("isSteady does not care about an extra tap", function (assert) {
+    const beats: number[] = [];
+    const taps: number[] = [];
+
+    for (let i = 0; i < 12; i++) {
+      beats.push(i * 500);
+      taps.push(i * 500 + 100 - (i > 5 ? 500 : 0));
+    }
+
+    assert.true(isSteady(beats, taps, 120));
   });
 });
