@@ -11,7 +11,7 @@ import { LatencyTest } from "#components/latency-test.gts";
       <:content>
         <div class="layout">
           <header class="layout__header">
-            <h1>Latency tester</h1>
+            <h1>Sound Latency tester</h1>
             <div class="layout__header-end">
               <ThemeToggle />
             </div>
