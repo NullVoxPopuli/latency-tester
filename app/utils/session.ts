@@ -33,6 +33,12 @@ const TICK_MS = 25;
  */
 export const BANNER_MS = 3000;
 
+/**
+ * After an automatic stop, a new test cannot start for this many beats.
+ * Someone still tapping along would start a new test and miss the results.
+ */
+export const LOCK_BEATS = 3;
+
 export class Session {
   @tracked bpm = 120;
   @tracked phase: Phase = "idle";
@@ -44,6 +50,7 @@ export class Session {
    */
   @tracked autoStop = true;
   @tracked isDetermined = false;
+  @tracked isLocked = false;
 
   /**
    * When each beat starts to play, and when each tap happened.
@@ -59,6 +66,7 @@ export class Session {
   #scheduler: ReturnType<typeof setInterval> | undefined;
   #nextBeat = 0;
   #bannerTimer: ReturnType<typeof setTimeout> | undefined;
+  #lockTimer: ReturnType<typeof setTimeout> | undefined;
 
   get beatMs() {
     return beatDuration(this.bpm);
@@ -85,7 +93,7 @@ export class Session {
   }
 
   start = () => {
-    if (this.isActive) return;
+    if (this.isActive || this.isLocked) return;
 
     /**
      * Browsers let a page start audio only inside a click or a key press,
@@ -110,6 +118,8 @@ export class Session {
       this.stop();
       this.isDetermined = true;
       this.#bannerTimer = setTimeout(() => (this.isDetermined = false), BANNER_MS);
+      this.isLocked = true;
+      this.#lockTimer = setTimeout(() => (this.isLocked = false), LOCK_BEATS * this.beatMs);
     }
   };
 
@@ -131,6 +141,7 @@ export class Session {
   destroy = () => {
     this.stop();
     clearTimeout(this.#bannerTimer);
+    clearTimeout(this.#lockTimer);
     void this.#context?.close();
   };
 

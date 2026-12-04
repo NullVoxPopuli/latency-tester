@@ -119,6 +119,28 @@ module("Application | latency test", function (hooks) {
     assert.dom("[data-test-taps]").hasText("10 of 10");
   });
 
+  test("cannot start again for 3 beats after it stops on its own", async function (assert) {
+    await visit("/");
+    await fillIn("[data-test-bpm]", "240");
+
+    await startAndWaitForTheBeat();
+    await tapSteadily(10, 250);
+    assert.strictEqual(phase(), "idle");
+    assert.dom("[data-test-surface]").isDisabled();
+
+    await press("Space");
+    assert.strictEqual(phase(), "idle", "Space does not start a test");
+
+    await waitUntil(() => !find("[data-test-surface]")?.hasAttribute("disabled"), {
+      timeout: 3 * 250 + 500,
+    });
+
+    await press("Space");
+    assert.strictEqual(phase(), "ready");
+
+    await click("[data-test-stop]");
+  });
+
   test("keeps going without the checkbox", async function (assert) {
     await visit("/");
     await fillIn("[data-test-bpm]", "240");
