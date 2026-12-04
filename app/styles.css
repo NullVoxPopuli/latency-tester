@@ -99,7 +99,7 @@ h2 {
   align-items: center;
   gap: var(--gap-2);
 
-  input {
+  input[type="number"] {
     width: 5rem;
     padding: var(--padding-1) var(--padding-2);
     font: inherit;
@@ -111,7 +111,7 @@ h2 {
     border-radius: var(--radius);
   }
 
-  input:disabled {
+  input[type="number"]:disabled {
     opacity: 0.6;
   }
 }

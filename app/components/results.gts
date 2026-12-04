@@ -1,4 +1,4 @@
-import { WINDOW } from "#utils/latency.ts";
+import { STEADY_MS, WINDOW } from "#utils/latency.ts";
 
 import type { TOC } from "@ember/component/template-only";
 import type { Session } from "#utils/session.ts";
@@ -23,6 +23,10 @@ export const Results: TOC<{ Args: { session: Session } }> = <template>
       <div>
         <dt>Your tempo (BPM)</dt>
         <dd data-test-tempo>{{bpm @session.tempo}}</dd>
+      </div>
+      <div>
+        <dt>Tap spread, goal {{STEADY_MS}} ms or less</dt>
+        <dd data-test-spread>{{ms @session.spread}}</dd>
       </div>
       <div>
         <dt>Taps in the average</dt>

@@ -2,7 +2,14 @@ import { tracked } from "@glimmer/tracking";
 import { trackedArray } from "@ember/reactive/collections";
 
 import kickUrl from "../assets/kick.mp3";
-import { beatDuration, latencyOf, latencyWithinBeat, tempoOf } from "./latency.ts";
+import {
+  beatDuration,
+  isSteady,
+  latencyOf,
+  latencyWithinBeat,
+  spreadWithinBeat,
+  tempoOf,
+} from "./latency.ts";
 
 /**
  * - `ready`: a short pause, so that the user can get a finger or a key in place
@@ -21,10 +28,22 @@ export const COUNT_FROM = 3;
 const LOOKAHEAD_S = 0.2;
 const TICK_MS = 25;
 
+/**
+ * How long the "Latency determined" banner shows.
+ */
+export const BANNER_MS = 3000;
+
 export class Session {
   @tracked bpm = 120;
   @tracked phase: Phase = "idle";
   @tracked count = COUNT_FROM;
+
+  /**
+   * Stop on its own once the taps are steady.
+   * Someone with no sense of rhythm never gets there, and stops by hand.
+   */
+  @tracked autoStop = true;
+  @tracked isDetermined = false;
 
   /**
    * When each beat starts to play, and when each tap happened.
@@ -39,6 +58,7 @@ export class Session {
   #timers: ReturnType<typeof setTimeout>[] = [];
   #scheduler: ReturnType<typeof setInterval> | undefined;
   #nextBeat = 0;
+  #bannerTimer: ReturnType<typeof setTimeout> | undefined;
 
   get beatMs() {
     return beatDuration(this.bpm);
@@ -50,6 +70,10 @@ export class Session {
 
   get latencyWithinBeat() {
     return latencyWithinBeat(this.beats, this.taps, this.bpm);
+  }
+
+  get spread() {
+    return spreadWithinBeat(this.beats, this.taps, this.bpm);
   }
 
   get tempo() {
@@ -69,6 +93,8 @@ export class Session {
      */
     void this.#audio().context.resume();
 
+    clearTimeout(this.#bannerTimer);
+    this.isDetermined = false;
     this.beats.splice(0);
     this.taps.splice(0);
     this.phase = "ready";
@@ -79,6 +105,12 @@ export class Session {
     if (this.phase !== "running") return;
 
     this.taps.push(timeStamp);
+
+    if (this.autoStop && isSteady(this.beats, this.taps, this.bpm)) {
+      this.stop();
+      this.isDetermined = true;
+      this.#bannerTimer = setTimeout(() => (this.isDetermined = false), BANNER_MS);
+    }
   };
 
   stop = () => {
@@ -98,6 +130,7 @@ export class Session {
 
   destroy = () => {
     this.stop();
+    clearTimeout(this.#bannerTimer);
     void this.#context?.close();
   };
 
