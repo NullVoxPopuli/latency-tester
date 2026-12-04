@@ -1,22 +1,85 @@
 {
-  "scripts": {
-    "start": "pnpm http-server -c-1",
-    "lint": "concurrently 'npm:lint:*:fix'",
-    "lint:js:fix": "eslint . --fix",
-    "lint:prettier:fix": "prettier -w ."
+  "name": "latency-tester",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Measure the delay between when a sound plays and when you hear it",
+  "repository": "https://github.com/NullVoxPopuli/latency-tester",
+  "license": "MIT",
+  "author": "",
+  "type": "module",
+  "imports": {
+    "#app/*": "./app/*",
+    "#config": "./app/config.ts",
+    "#components/*": "./app/components/*",
+    "#services/*": "./app/services/*",
+    "#test-helpers/*": "./tests/helpers/*",
+    "#utils/*": "./app/utils/*"
   },
-  "files": [
-    "src",
-    "index.html"
-  ],
+  "exports": {
+    "./tests/*": "./tests/*",
+    "./*": "./app/*"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "start": "vite",
+    "lint:eslint": "eslint . --cache",
+    "lint:eslint:fix": "eslint . --fix",
+    "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
+    "lint:fix": "concurrently \"pnpm:lint:*:fix\" --names \"fix:\" --prefixColors auto && pnpm format",
+    "format": "prettier --write .",
+    "lint:prettier": "prettier --check .",
+    "build:test": "EMBER_ENV=test NODE_ENV=development vite build --mode development",
+    "test:ci": "testem ci --port 0",
+    "test": "pnpm build:test && pnpm test:ci",
+    "lint:types": "tsc --noEmit --runExternalCode"
+  },
+  "dependencies": {
+    "@embroider/macros": "^1.21.4",
+    "@embroider/router": "^3.0.6",
+    "@glimmer/component": "^2.2.1",
+    "decorator-transforms": "^2.4.0",
+    "ember-modifier": "^4.3.0",
+    "ember-source": "~7.4.2",
+    "nvp.ui": "^0.17.0"
+  },
   "devDependencies": {
-    "@babel/eslint-parser": "^7.22.15",
-    "@nullvoxpopuli/eslint-configs": "^3.2.2",
-    "concurrently": "^8.2.1",
-    "eslint": "^8.49.0",
-    "eslint-plugin-ember": "^11.11.1",
-    "eslint-plugin-qunit": "^8.0.0",
-    "http-server": "^14.1.1",
-    "prettier": "^3.2.2"
-  }
+    "@babel/core": "^8.1.5",
+    "@babel/plugin-transform-runtime": "^8.1.5",
+    "@babel/plugin-transform-typescript": "^8.1.5",
+    "@babel/runtime": "^8.1.5",
+    "@ember/app-tsconfig": "^2.1.0",
+    "@ember/test-helpers": "^5.8.1",
+    "@ember/test-waiters": "^4.1.2",
+    "@embroider/core": "^4.6.11",
+    "@glint/ember-tsc": "^1.14.4",
+    "@glint/template": "^1.11.1",
+    "@nullvoxpopuli/ember-vite": "2.3.0",
+    "@nullvoxpopuli/eslint-configs": "^7.2.0",
+    "@types/qunit": "^2.19.14",
+    "@typescript/native": "npm:typescript@^7.1.0-dev.20261202.1",
+    "babel-plugin-debug-macros": "^2.0.1",
+    "babel-plugin-ember-template-compilation": "^4.0.2",
+    "concurrently": "^9.2.5",
+    "ember-content-mapper": "^0.3.2",
+    "ember-qunit": "^9.2.1",
+    "ember-scoped-css": "^3.5.4",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-ember-template-tag": "^2.1.8",
+    "qunit": "^3.0.0",
+    "qunit-dom": "3.5.0",
+    "qunit-theme-ember": "^1.0.0",
+    "testem": "3.17.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.4.1"
+  },
+  "engines": {
+    "node": ">= 24"
+  },
+  "ember": {
+    "edition": "octane"
+  },
+  "packageManager": "pnpm@12.23.0"
 }
