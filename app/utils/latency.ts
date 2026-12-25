@@ -92,8 +92,16 @@ export function spreadWithinBeat(
 export const STEADY_MS = 25;
 
 /**
- * The latency is settled when a full window of taps is steady.
- * A slow start, or a rough patch, falls out of the window over time.
+ * How far one tap can be from the average.
+ * The spread alone can hide a tap that is way off among 9 good ones,
+ * and that tap still moves the latency.
+ */
+export const OUTLIER_MS = 1.5 * STEADY_MS;
+
+/**
+ * The latency is settled when a full window of taps is steady:
+ * a small spread, and no tap far from the average.
+ * A slow start, or a tap that is way off, falls out of the window over time.
  */
 export function isSteady(
   beats: readonly number[],
@@ -103,9 +111,9 @@ export function isSteady(
 ): boolean {
   if (Math.min(beats.length, taps.length) < window) return false;
 
-  const spread = spreadWithinBeat(beats, taps, bpm, window);
+  const around = aroundBeat(beats, taps, bpm, window);
 
-  return spread !== undefined && spread <= STEADY_MS;
+  return around !== undefined && around.spread <= STEADY_MS && around.furthest <= OUTLIER_MS;
 }
 
 function aroundBeat(
@@ -113,32 +121,45 @@ function aroundBeat(
   taps: readonly number[],
   bpm: number,
   window: number,
-): { latency: number; spread: number } | undefined {
+): { latency: number; spread: number; furthest: number } | undefined {
   const beatMs = beatDuration(bpm);
   const count = Math.min(beats.length, taps.length);
   const first = Math.max(0, count - window);
 
   if (count === 0) return undefined;
 
+  const angles: number[] = [];
   let x = 0;
   let y = 0;
 
   for (let i = first; i < count; i++) {
     const angle = (((taps[i] ?? 0) - (beats[i] ?? 0)) / beatMs) * 2 * Math.PI;
 
+    angles.push(angle);
     x += Math.cos(angle);
     y += Math.sin(angle);
   }
 
-  const turn = Math.atan2(y, x) / (2 * Math.PI);
+  const mean = Math.atan2(y, x);
+  const turn = mean / (2 * Math.PI);
   /**
    * The length of the mean vector: 1 when every tap is at the same point
    * of the beat, near 0 when the taps are all over the beat.
    */
   const length = Math.min(1, Math.hypot(x, y) / (count - first));
 
+  /**
+   * The short way around the circle from the average to the furthest tap.
+   */
+  let furthest = 0;
+
+  for (const angle of angles) {
+    furthest = Math.max(furthest, Math.acos(Math.cos(angle - mean)));
+  }
+
   return {
     latency: (turn < 0 ? turn + 1 : turn) * beatMs,
     spread: (Math.sqrt(-2 * Math.log(length)) / (2 * Math.PI)) * beatMs,
+    furthest: (furthest / (2 * Math.PI)) * beatMs,
   };
 }
