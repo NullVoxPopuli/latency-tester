@@ -1,3 +1,4 @@
+import { CopyResults } from "#components/copy-results.gts";
 import { STEADY_MS, WINDOW } from "#utils/latency.ts";
 import { soundName } from "#utils/sounds.ts";
 
@@ -8,9 +9,24 @@ const ms = (value: number | undefined) => (value === undefined ? "–" : `${valu
 const bpm = (value: number | undefined) => (value === undefined ? "–" : value.toFixed(1));
 const counted = (taps: number) => Math.min(taps, WINDOW);
 
+/**
+ * Plain lines, so that they paste well into an issue or a chat.
+ */
+const asText = (session: Session) =>
+  [
+    `Latency: ${ms(session.latency)}`,
+    `Latency within one beat: ${ms(session.latencyWithinBeat)}`,
+    `Tempo (BPM): ${bpm(session.tempo)}`,
+    `Tap spread (goal ${STEADY_MS} ms or less): ${ms(session.spread)}`,
+    `Sound: ${soundName(session.run.sound)}`,
+  ].join("\n");
+
 export const Results: TOC<{ Args: { session: Session } }> = <template>
   <section class="results" aria-labelledby="results-heading">
-    <h2 id="results-heading">Results</h2>
+    <div class="results__header">
+      <h2 id="results-heading">Results</h2>
+      <CopyResults @text={{asText @session}} @isEmpty={{eq @session.taps.length 0}} />
+    </div>
 
     <dl class="results__stats">
       <div class="results__main">

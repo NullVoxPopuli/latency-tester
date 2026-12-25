@@ -220,6 +220,13 @@ h2 {
   }
 }
 
+.results__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-4);
+}
+
 .results__stats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));

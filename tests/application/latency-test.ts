@@ -106,6 +106,53 @@ module("Application | latency test", function (hooks) {
     assert.strictEqual(phase(), "idle");
   });
 
+  test("copies the results", async function (assert) {
+    const copied: string[] = [];
+    let isBlocked = false;
+
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      configurable: true,
+      value: (text: string) => {
+        if (isBlocked) return Promise.reject(new Error("blocked"));
+
+        copied.push(text);
+
+        return Promise.resolve();
+      },
+    });
+
+    try {
+      await visit("/");
+      await fillIn("[data-test-bpm]", "240");
+      await click("[data-test-auto-stop]");
+      await click("[data-test-copy]");
+      assert.deepEqual(copied, [], "there is nothing to copy yet");
+
+      await startAndWaitForTheBeat();
+      await tapSteadily(4, 250);
+      await click("[data-test-stop]");
+      await click("[data-test-copy]");
+      await waitUntil(() => textOf("[data-test-copy]") === "Copied");
+
+      assert.deepEqual(copied, [
+        [
+          `Latency: ${textOf("[data-test-latency]")}`,
+          `Latency within one beat: ${textOf("[data-test-within-beat]")}`,
+          `Tempo (BPM): ${textOf("[data-test-tempo]")}`,
+          `Tap spread (goal 25 ms or less): ${textOf("[data-test-spread]")}`,
+          "Sound: Kick drum",
+        ].join("\n"),
+      ]);
+
+      isBlocked = true;
+      await click("[data-test-copy]");
+      await waitUntil(() => textOf("[data-test-copy]") === "Could not copy");
+      assert.strictEqual(copied.length, 1);
+    } finally {
+      Reflect.deleteProperty(navigator.clipboard, "writeText");
+    }
+  });
+
   test("Escape stops the countdown", async function (assert) {
     await visit("/");
 
