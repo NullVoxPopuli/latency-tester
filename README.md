@@ -5,6 +5,8 @@ For debugging audio latency in headphones, VR, etc.
 The app plays a beat. You tap on each beat that you hear.
 The latency is the average time between each beat and its tap, over the last 10 taps.
 
+If you think the sound throws off your taps, pick another one and compare the results.
+
 Use it at https://nullvoxpopuli.github.io/latency-tester/
 
 The app is generated with [ember.nvp](https://github.com/NullVoxPopuli/ember.nvp), and uses [nvp.ui](https://github.com/NullVoxPopuli/nvp.ui) components.

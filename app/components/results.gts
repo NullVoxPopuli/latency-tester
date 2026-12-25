@@ -1,4 +1,5 @@
 import { STEADY_MS, WINDOW } from "#utils/latency.ts";
+import { soundName } from "#utils/sounds.ts";
 
 import type { TOC } from "@ember/component/template-only";
 import type { Session } from "#utils/session.ts";
@@ -32,6 +33,10 @@ export const Results: TOC<{ Args: { session: Session } }> = <template>
         <dt>Taps in the average</dt>
         <dd data-test-taps>{{counted @session.taps.length}} of {{WINDOW}}</dd>
       </div>
+      <div>
+        <dt>Sound</dt>
+        <dd data-test-result-sound>{{soundName @session.run.sound}}</dd>
+      </div>
     </dl>
 
     <details>
@@ -44,6 +49,19 @@ export const Results: TOC<{ Args: { session: Session } }> = <template>
       <p>
         If your setup has more than one beat of latency, only "Latency" shows it. To check, test
         again at a different tempo: the real latency stays the same.
+      </p>
+    </details>
+
+    <details>
+      <summary>Is the sound throwing off my taps?</summary>
+      <p>
+        To check, run the test a few times with each sound. If the latency changes with the sound,
+        the sound affects when you tap. If it stays about the same, the delay comes from somewhere
+        else, such as your audio setup.
+      </p>
+      <p>
+        Every sound hits exactly on the beat. Expect the latency to move a little between tests,
+        even with the same sound.
       </p>
     </details>
   </section>

@@ -101,6 +101,10 @@ h2 {
 
   input[type="number"] {
     width: 5rem;
+  }
+
+  input[type="number"],
+  select {
     padding: var(--padding-1) var(--padding-2);
     font: inherit;
     font-variant-numeric: tabular-nums;
@@ -111,7 +115,8 @@ h2 {
     border-radius: var(--radius);
   }
 
-  input[type="number"]:disabled {
+  input[type="number"]:disabled,
+  select:disabled {
     opacity: 0.6;
   }
 }

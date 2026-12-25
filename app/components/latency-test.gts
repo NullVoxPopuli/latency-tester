@@ -7,6 +7,7 @@ import { onDocumentKeydown } from "#app/modifiers/on-document.ts";
 import { Results } from "#components/results.gts";
 import { fixed } from "#utils/format.ts";
 import { Session } from "#utils/session.ts";
+import { isSoundId, SOUNDS } from "#utils/sounds.ts";
 
 import type Owner from "@ember/owner";
 
@@ -22,6 +23,12 @@ export class LatencyTest extends Component {
     const bpm = parseInt((event.target as HTMLInputElement).value, 10);
 
     if (bpm > 0) this.session.bpm = bpm;
+  };
+
+  setSound = (event: Event) => {
+    const { value } = event.target as HTMLSelectElement;
+
+    if (isSoundId(value)) this.session.sound = value;
   };
 
   setAutoStop = (event: Event) => {
@@ -47,6 +54,7 @@ export class LatencyTest extends Component {
 
     if (event.code !== "Space" || event.repeat) return;
     if (event.target instanceof HTMLInputElement) return;
+    if (event.target instanceof HTMLSelectElement) return;
 
     event.preventDefault();
 
@@ -76,6 +84,16 @@ export class LatencyTest extends Component {
           {{fixed this.session.beatMs 0}}
           ms between beats
         </span>
+        <label class="test__field">
+          <span>Sound</span>
+          <select disabled={{this.session.isActive}} data-test-sound {{on "change" this.setSound}}>
+            {{#each SOUNDS as |sound|}}
+              <option value={{sound.id}} selected={{eq sound.id this.session.sound}}>
+                {{sound.name}}
+              </option>
+            {{/each}}
+          </select>
+        </label>
         <label class="test__field">
           <input
             type="checkbox"
