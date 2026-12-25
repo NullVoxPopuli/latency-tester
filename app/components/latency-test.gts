@@ -144,7 +144,7 @@ export class LatencyTest extends Component {
           {{#if (eq this.session.phase "running")}}
             <span class="test__hint">
               {{#if this.session.autoStop}}
-                The test stops when your taps are steady.
+                The test stops when your last 10 taps are steady, with none far off.
               {{else}}
                 Stop when the latency stays about the same.
               {{/if}}

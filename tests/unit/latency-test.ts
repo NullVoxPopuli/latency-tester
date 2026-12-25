@@ -7,6 +7,7 @@ import {
   latencyOf,
   latencyWithinBeat,
   spreadWithinBeat,
+  STEADY_MS,
   tempoOf,
 } from "#utils/latency.ts";
 
@@ -109,6 +110,38 @@ module("Unit | latency", function () {
     assert.false(isSteady(beats, steady.slice(0, 9), 120), "9 taps");
     assert.true(isSteady(beats, steady.slice(0, 10), 120), "10 taps");
     assert.false(isSteady(beats, scattered, 120), "scattered taps");
+  });
+
+  test("isSteady waits until a tap that is way off leaves the window", function (assert) {
+    const beats: number[] = [];
+    const taps: number[] = [];
+
+    for (let i = 0; i < 13; i++) {
+      beats.push(i * 500);
+      taps.push(i * 500 + 100 + (i === 2 ? 60 : 0));
+    }
+
+    const spread = spreadWithinBeat(beats, taps.slice(0, 12), 120) ?? Number.NaN;
+
+    assert.true(spread <= STEADY_MS, `the spread alone is fine: ${spread}`);
+    assert.false(isSteady(beats, taps.slice(0, 10), 120), "10 taps");
+    assert.false(isSteady(beats, taps.slice(0, 12), 120), "12 taps");
+    assert.true(isSteady(beats, taps, 120), "13 taps");
+  });
+
+  test("isSteady finds a tap that is way off on the other side of the beat", function (assert) {
+    const beats: number[] = [];
+    const steady: number[] = [];
+
+    for (let i = 0; i < 10; i++) {
+      beats.push(i * 500);
+      steady.push(i * 500 + (i % 2 ? 10 : -10));
+    }
+
+    const early = steady.with(4, 4 * 500 - 60);
+
+    assert.true(isSteady(beats, steady, 120), "around the beat");
+    assert.false(isSteady(beats, early, 120), "one tap 60 ms early");
   });
 
   test("isSteady does not care about an extra tap", function (assert) {
