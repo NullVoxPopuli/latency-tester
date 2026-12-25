@@ -1,4 +1,4 @@
-import { click, fillIn, find, settled, visit, waitUntil } from "@ember/test-helpers";
+import { click, fillIn, find, settled, triggerEvent, visit, waitUntil } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupApplicationTest } from "ember-qunit";
 
@@ -79,6 +79,31 @@ module("Application | latency test", function (hooks) {
     assert.strictEqual(phase(), "idle");
     assert.dom("[data-test-bpm]").isNotDisabled();
     assert.dom("[data-test-taps]").hasText("4 of 10", "the results stay after a stop");
+  });
+
+  test("the results keep the sound that the test ran with", async function (assert) {
+    await visit("/");
+    await fillIn("[data-test-bpm]", "240");
+    await click("[data-test-auto-stop]");
+    assert.dom("[data-test-sound]").hasValue("kick");
+
+    await fillIn("[data-test-sound]", "tap");
+    await startAndWaitForTheBeat();
+    assert.dom("[data-test-sound]").isDisabled();
+    await tapSteadily(2, 250);
+    await click("[data-test-stop]");
+    assert.dom("[data-test-taps]").hasText("2 of 10");
+    assert.dom("[data-test-result-sound]").hasText("Tap (short)");
+
+    await fillIn("[data-test-sound]", "click");
+    assert.dom("[data-test-result-sound]").hasText("Tap (short)");
+  });
+
+  test("Space on the sound picker does not start a test", async function (assert) {
+    await visit("/");
+    await triggerEvent("[data-test-sound]", "keydown", { code: "Space" });
+
+    assert.strictEqual(phase(), "idle");
   });
 
   test("Escape stops the countdown", async function (assert) {
