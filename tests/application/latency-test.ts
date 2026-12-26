@@ -85,7 +85,7 @@ module("Application | latency test", function (hooks) {
     await visit("/");
     await fillIn("[data-test-bpm]", "240");
     await click("[data-test-auto-stop]");
-    assert.dom("[data-test-sound]").hasValue("kick");
+    assert.dom("[data-test-sound]").hasValue("click");
 
     await fillIn("[data-test-sound]", "tap");
     await startAndWaitForTheBeat();
@@ -95,7 +95,7 @@ module("Application | latency test", function (hooks) {
     assert.dom("[data-test-taps]").hasText("2 of 10");
     assert.dom("[data-test-result-sound]").hasText("Tap (short)");
 
-    await fillIn("[data-test-sound]", "click");
+    await fillIn("[data-test-sound]", "kick");
     assert.dom("[data-test-result-sound]").hasText("Tap (short)");
   });
 
@@ -140,7 +140,7 @@ module("Application | latency test", function (hooks) {
           `Latency within one beat: ${textOf("[data-test-within-beat]")}`,
           `Tempo (BPM): ${textOf("[data-test-tempo]")}`,
           `Tap spread (goal 25 ms or less): ${textOf("[data-test-spread]")}`,
-          "Sound: Kick drum",
+          "Sound: Click (shortest)",
         ].join("\n"),
       ]);
 

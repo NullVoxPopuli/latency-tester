@@ -60,7 +60,7 @@ class Run {
 
 export class Session {
   @tracked bpm = 120;
-  @tracked sound: SoundId = "kick";
+  @tracked sound: SoundId = "click";
   @tracked phase: Phase = "idle";
   @tracked count = COUNT_FROM;
 
